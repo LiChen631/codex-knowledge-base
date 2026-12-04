@@ -64,17 +64,6 @@ PROJECTS = {
         "keys": ["codex-cli-calling", "grok-cli-calling", "kimi-cli-calling", "hermes-cli-calling"],
         "tags": ["codex", "grok", "kimi", "hermes", "cli", "automation"],
     },
-    "mathmodel-paper-skills": {
-        "repo": "mathmodel-paper-skills",
-        "title": "数学建模竞赛论文生成技能包",
-        "desc": "从赛题解析 → 数据获取清洗 → 模型选型 → 代码求解 → 论文写作 → 质量审计的完整建模竞赛工作流，11 个相互协作的技能。",
-        "keys": ["paper-workflow-orchestrator", "problem-doc-model-selector",
-                 "modeling-paper-rubric-and-model-selector", "authoritative-data-harvester",
-                 "data-cleaning-and-visualization", "model-code-and-result-generator",
-                 "paper-formal-writer", "paper-micro-unit-generator",
-                 "quality-assurance-auditor", "context-memory-keeper"],
-        "tags": ["math-modeling", "cumcm", "mcm", "paper", "latex", "matlab"],
-    },
     "docx-automation-skills": {
         "repo": "docx-automation-skills",
         "title": "Word 文档与窗口自动化技能包",
@@ -89,18 +78,18 @@ PROJECTS = {
         "keys": ["packet-tracer"],
         "tags": ["cisco", "packet-tracer", "networking", "mcp", "ccna"],
     },
-    "data-mining-lab-report-skill": {
-        "repo": "data-mining-lab-report-skill",
-        "title": "数据挖掘实验报告生成技能",
-        "desc": "按课程模板生成《智能数据挖掘》实验报告：封面、逐题例题（说明/代码/真实截图/分析）、思考题、总结。",
-        "keys": ["data-mining-lab-report"],
-        "tags": ["data-mining", "jupyter", "report", "docx", "education"],
+    "cities-skylines-skill": {
+        "repo": "cities-skylines-skill",
+        "title": "Cities: Skylines 自主城市规划技能",
+        "desc": "通过本地 Agent Bridge API 驱动 Cities: Skylines 1：读取城市真实状态（问题/设施/路网/分区/经济），规划并建造道路、划分用地、放置建筑、调整税率与速度、存档校验。不使用截图/OCR/鼠标模拟。",
+        "keys": ["cities-skylines-autonomous-builder"],
+        "tags": ["cities-skylines", "game", "automation", "api", "agent"],
     },
     "agent-memory-skills": {
         "repo": "agent-memory-skills",
         "title": "Agent 长期记忆管理技能包",
-        "desc": "跨会话持久记忆：长期原则 + 短期工作台双轨结构，支持合并去重、冲突消解、归档回滚。",
-        "keys": ["memory-consolidate", "context-memory-keeper"],
+        "desc": "Agent 长期记忆整理：合并去重、冲突消解、新旧版本收敛、项目本地归档，全部基于归档可回滚。",
+        "keys": ["memory-consolidate"],
         "tags": ["memory", "agent", "context", "long-term"],
     },
 }
@@ -176,6 +165,8 @@ def resolve(name: str) -> Path | None:
 def scan_private(root: Path) -> list:
     hits = []
     for f in root.rglob("*"):
+        if ".git" in f.parts:          # 版本库元数据不属于发布内容
+            continue
         if not f.is_file() or f.suffix.lower() in (".png", ".jpg", ".ico", ".zip", ".pyc"):
             continue
         try:
@@ -192,9 +183,19 @@ def scan_private(root: Path) -> list:
 def build_one(key: str, spec: dict, out_root: Path) -> dict:
     dst = out_root / spec["repo"]
     if dst.exists():
-        shutil.rmtree(dst)
+        # 只清理内容，保留 .git（避免删只读对象导致 PermissionError）
+        for child in dst.iterdir():
+            if child.name == ".git":
+                continue
+            if child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+            else:
+                try:
+                    child.unlink()
+                except OSError:
+                    pass
     skills_dir = dst / "skills"
-    skills_dir.mkdir(parents=True)
+    skills_dir.mkdir(parents=True, exist_ok=True)
 
     copied, missing = [], []
     for k in spec["keys"]:
@@ -205,6 +206,17 @@ def build_one(key: str, spec: dict, out_root: Path) -> dict:
         shutil.copytree(src, skills_dir / k,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
         copied.append(k)
+
+    # 公开副本中性化：移除学术/作业类措辞（用户要求论文相关内容不上架）
+    for md in (dst / "skills").rglob("SKILL.md"):
+        try:
+            t = md.read_text(encoding="utf-8")
+            t = t.replace("(academic papers, school assignments, Chinese official documents 公文, batch processing)",
+                          "(reports, official documents 公文, batch processing)")
+            t = t.replace("academic papers, school assignments, ", "")
+            md.write_text(t, encoding="utf-8")
+        except Exception:
+            pass
 
     (dst / "LICENSE").write_text(MIT.format(author="Codex Knowledge Base contributors"),
                                  encoding="utf-8")
@@ -274,7 +286,7 @@ Copy-Item $env:TEMP\\{spec['repo']}\\skills\\* $env:USERPROFILE\\.agents\\skills
 
 ## 技能之间如何协作
 
-技能通过 `SKILL.md` 里的 description 自动匹配触发；也可以显式点名（如 `$paper-workflow-orchestrator`）。
+技能通过 `SKILL.md` 里的 description 自动匹配触发，也可以显式点名（如 `$codex-cli-calling`）。
 编排型技能（`*-orchestrator`）会调用其它技能，建议整包安装，不要只装单个。
 
 ## 许可

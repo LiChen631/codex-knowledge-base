@@ -15,12 +15,11 @@
 
 | 仓库 | 内容 | 技能数 |
 |---|---|---|
-| [codex-cli-skills](https://github.com/your-org/codex-cli-skills) | 非交互驱动 Codex / Grok / Kimi / Hermes CLI | 4 |
-| [mathmodel-paper-skills](https://github.com/your-org/mathmodel-paper-skills) | 数学建模竞赛论文全流程（CUMCM/MCM） | 10 |
-| [docx-automation-skills](https://github.com/your-org/docx-automation-skills) | Word 精确编辑 + 后台窗口截图 | 2 |
-| [packet-tracer-skill](https://github.com/your-org/packet-tracer-skill) | Cisco Packet Tracer 自动化 | 1 |
-| [data-mining-lab-report-skill](https://github.com/your-org/data-mining-lab-report-skill) | 数据挖掘实验报告生成 | 1 |
-| [agent-memory-skills](https://github.com/your-org/agent-memory-skills) | Agent 长期记忆管理 | 2 |
+| [codex-cli-skills](https://github.com/LiChen631/codex-cli-skills) | 非交互驱动 Codex / Grok / Kimi / Hermes CLI | 4 |
+| [docx-automation-skills](https://github.com/LiChen631/docx-automation-skills) | Word 精确编辑 + 后台窗口截图 | 2 |
+| [packet-tracer-skill](https://github.com/LiChen631/packet-tracer-skill) | Cisco Packet Tracer 自动化 | 1 |
+| [cities-skylines-skill](https://github.com/LiChen631/cities-skylines-skill) | Cities: Skylines 自主城市规划 | 1 |
+| [agent-memory-skills](https://github.com/LiChen631/agent-memory-skills) | Agent 长期记忆整理 | 1 |
 
 安装任意一个：
 
